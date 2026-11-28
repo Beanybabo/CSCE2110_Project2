@@ -243,13 +243,11 @@ void printMenu()
     cout << "\n===== Campus Menu =====" << endl;
     cout << "1. View all facilities" << endl;
     cout << "2. Search facility by ID" << endl;
-    cout << "3. View campus graph" << endl;
-    cout << "4. Display graph counts and degrees" << endl;
-    cout << "5. Find reachable buildings (BFS)" << endl;
-    cout << "6. Add department" << endl;
-    cout << "7. Search department" << endl;
-    cout << "8. Display department hierarchy" << endl;
-    cout << "9. Run preorder traversal" << endl;
+    cout << "3. Campus navigation" << endl;
+    cout << "4. Add department" << endl;
+    cout << "5. Search department" << endl;
+    cout << "6. Display department hierarchy" << endl;
+    cout << "7. Run preorder traversal" << endl;
     cout << "0. Exit" << endl;
 }
  
@@ -296,21 +294,13 @@ int main(int argc, char* argv[])
         }
         else if (choice == 3)
         {
-            graph.DisplayGraph();
+            graph.CampusNavigationMenu();
         }
         else if (choice == 4)
         {
-            graph.DisplayInfo();
-        }
-        else if (choice == 5)
-        {
-            graph.FindReachable();
-        }
-        else if (choice == 6)
-        {
             addDepartmentFromMenu(departments);
         }
-        else if (choice == 7)
+        else if (choice == 5)
         {
             readLine("Enter department name: ", text);
             if (text.empty())
@@ -322,11 +312,11 @@ int main(int argc, char* argv[])
                 departments.searchDepartment(text);
             }
         }
-        else if (choice == 8)
+        else if (choice == 6)
         {
             departments.displayHierarchy();
         }
-        else if (choice == 9)
+        else if (choice == 7)
         {
             departments.preorder();
         }
