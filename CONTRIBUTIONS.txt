@@ -40,8 +40,8 @@ INDIVIDUAL REFLECTIONS
 
 Davion Green:
     Built the facility record, the custom hash table with separate chaining,
-    and the facility loading, ID search, name search, category search, and category report.
-    I also made the collision test date. Reviewed Benjamin's buildings_walkways.cpp and checked
+    and the facility loading, ID search, name search, category search, and category report and
+    also made the collision test data. Reviewed Benjamin's buildings_walkways.cpp and checked
     that BFS marks buildings visited when they are added to the queue.
 
 Benjamin Pickett:
@@ -53,5 +53,5 @@ Benjamin Pickett:
 Sakeena Gordon:
     Built the department tree, loading departments from the file, adding and searching
     departments, the hierarchy display, preorder, postorder, level-order, and the department
-    statistics. Reviewed Davions Hashtable.cpp and checked that IDS are made uppercase
+    statistics. Reviewed Davion's Hashtable.cpp and checked that ID's are made uppercase
     before hashing.

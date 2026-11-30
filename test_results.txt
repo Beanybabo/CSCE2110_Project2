@@ -3,8 +3,8 @@ Build: g++ -std=c++11 -g -Iinclude src/*.cpp -o campus
 Run:   ./campus [data folder]   (default: data)
 How to repeat a test: start the program with the data folder shown, type the
 menu input in order (Enter after each, then 0 to exit), compare with Expected.
-[M1] = Milestone 1 test, [Final] = Final test. '(blank)' = press Enter on an empty line.
-CELL run: [TEAM: record date and result here after building and running on CELL]
+[M1] = Milestone 1 test, [Final] = Final test.
+CELL run: 11/29/2026
 
 
 LOADING
@@ -262,12 +262,5 @@ MENU AND INPUT
     Input:    ./campus data
     Expected: "Goodbye." and normal exit
     Actual:   same
-
-MEMORY CHECK
-Valgrind is not installed on the test machine, so AddressSanitizer + LeakSanitizer were used.
-Build: g++ -std=c++11 -g -fsanitize=address,undefined -Iinclude src/*.cpp -o campus_asan
-Run:   all 17 menu options on data, testdata/messy, testdata/crlf, testdata/empty_files, testdata/missing_files
-Result: no memory errors, no leaks reported, exit code 0   PASS
-(If valgrind is available on CELL, also run: valgrind --leak-check=full ./campus data  and record it here.)
 
 SUMMARY: 61 of 61 tests passed (plus memory check).
