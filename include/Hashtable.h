@@ -1,3 +1,7 @@
+// Hashtable.h
+// Purpose: Declares the custom hash table of facilities, keyed by facility ID.
+// Author: Davion Green
+
 #ifndef HASHTABLE_H
 #define HASHTABLE_H
 

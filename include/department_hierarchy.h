@@ -1,9 +1,14 @@
+// department_hierarchy.h
+// Purpose: General tree of departments: load, add, search, display, traversals, statistics.
+// Author: Sakeena Gordon
+
 #ifndef DEPARTMENT_HIERARCHY_H
 #define DEPARTMENT_HIERARCHY_H
 #include <iostream>
 #include <vector>
 #include <string>
 #include <fstream>
+#include <queue>
 #include "Stringutils.h"
 using namespace std;
 
@@ -64,6 +69,79 @@ private:
         for (DepartmentNode* child : node->children) {
             preorderList(child, names);
         }
+    }
+
+    // Collects names in postorder (children first, then the parent).
+    void postorderList(DepartmentNode* node, vector<string>& names) {
+        if (node == nullptr) {
+            return;
+        }
+
+        for (DepartmentNode* child : node->children) {
+            postorderList(child, names);
+        }
+
+        names.push_back(node->name);
+    }
+
+    // Counts every department in this node's subtree (including the node).
+    int countNodes(DepartmentNode* node) {
+        if (node == nullptr) {
+            return 0;
+        }
+
+        int total = 1;
+
+        for (DepartmentNode* child : node->children) {
+            total += countNodes(child);
+        }
+
+        return total;
+    }
+
+    // Counts the leaves (departments with no children).
+    int countLeaves(DepartmentNode* node) {
+        if (node == nullptr) {
+            return 0;
+        }
+
+        if (node->children.empty()) {
+            return 1;
+        }
+
+        int total = 0;
+
+        for (DepartmentNode* child : node->children) {
+            total += countLeaves(child);
+        }
+
+        return total;
+    }
+
+    // Returns the height: the most edges on a path from this node down to a leaf.
+    int findHeight(DepartmentNode* node) {
+        int tallest = 0;
+
+        for (DepartmentNode* child : node->children) {
+            int childHeight = findHeight(child) + 1;
+
+            if (childHeight > tallest) {
+                tallest = childHeight;
+            }
+        }
+
+        return tallest;
+    }
+
+    // Prints names on one line separated by arrows.
+    void printNames(const vector<string>& names) {
+        for (size_t i = 0; i < names.size(); i++) {
+            cout << names[i];
+            if (i + 1 < names.size()) {
+                cout << " -> ";
+            }
+        }
+        cout << endl;
     }
 
     // Prints a node and its children, indented four spaces per level.
@@ -165,6 +243,57 @@ public:
             }
         }
         cout << endl;
+    }
+
+    // Shows the postorder sequence on one line.
+    void postorder() {
+        if (root == nullptr) {
+            cout << "There are no departments found." << endl;
+            return;
+        }
+
+        vector<string> names;
+        postorderList(root, names);
+        printNames(names);
+    }
+
+    // Shows the level-order sequence (top level first) using a queue.
+    void levelOrder() {
+        if (root == nullptr) {
+            cout << "There are no departments found." << endl;
+            return;
+        }
+
+        vector<string> names;
+        queue<DepartmentNode*> waiting;
+        waiting.push(root);
+
+        while (!waiting.empty()) {
+            DepartmentNode* current = waiting.front();
+            waiting.pop();
+            names.push_back(current->name);
+
+            for (DepartmentNode* child : current->children) {
+                waiting.push(child);
+            }
+        }
+
+        printNames(names);
+    }
+
+    // Shows total departments, number of leaves, and tree height.
+    void statistics() {
+        if (root == nullptr) {
+            cout << "No departments are loaded." << endl;
+            cout << "Total departments: 0" << endl;
+            cout << "Leaf departments: 0" << endl;
+            cout << "Tree height: N/A" << endl;
+            return;
+        }
+
+        cout << "Total departments: " << countNodes(root) << endl;
+        cout << "Leaf departments: " << countLeaves(root) << endl;
+        cout << "Tree height: " << findHeight(root) << endl;
     }
 
     // Loads departments.txt (DepartmentName|ParentName), with warnings and a summary.

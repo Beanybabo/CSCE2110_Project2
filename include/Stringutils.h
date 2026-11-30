@@ -1,3 +1,7 @@
+// Stringutils.h
+// Purpose: Small shared text helpers: trim, uppercase, compare, split.
+// Author: Davion Green (shared helpers)
+
 #ifndef STRINGUTILS_H
 #define STRINGUTILS_H
  

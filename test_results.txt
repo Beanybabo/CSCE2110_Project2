@@ -1,101 +1,273 @@
-TEST RESULTS - milestone 1
+TEST RESULTS - Final Submission
 Build: g++ -std=c++11 -g -Iinclude src/*.cpp -o campus
-Run:   ./campus <data folder>   (then type the Input, ending with 0 to exit)
-CELL run: 11/9/2026 - compiled with  g++ -std=c++11 -g -Iinclude src/*.cpp -o campus and ran ./campus on CELL; all tests passed
+Run:   ./campus [data folder]   (default: data)
+How to repeat a test: start the program with the data folder shown, type the
+menu input in order (Enter after each, then 0 to exit), compare with Expected.
+[M1] = Milestone 1 test, [Final] = Final test. '(blank)' = press Enter on an empty line.
+CELL run: [TEAM: record date and result here after building and running on CELL]
 
-loading
-1. Sample files, blank lines, comments        PASS
-    Input: ./campus data
+
+LOADING
+ 1. [M1] Valid records, blank lines, comments   PASS
+    Input:    ./campus data
     Expected: 7, 6, 10, 7 accepted, 0 rejected
     Actual:   same; facilities line shows capacity 13, entries 10, collisions 1
- 2. Too few / too many fields                  PASS
-    Input: ./campus testdata/messy
-    Expected: warnings for connections lines 6-7, facilities lines 6 and 8, departments line 5
+ 2. [M1] Too few / too many fields   PASS
+    Input:    ./campus testdata/messy
+    Expected: warnings: connections lines 6-7, facilities lines 6 and 8, departments line 5
     Actual:   those warnings shown with filename, line number, reason
- 3. Missing file                               PASS
-    Input: ./campus testdata/missing_files
+ 3. [M1] Missing file   PASS
+    Input:    ./campus testdata/missing_files
     Expected: error naming facilities.txt, treated as empty, program continues
     Actual:   "could not open facilities.txt", 0 accepted, menu appears
- 4. Duplicates that differ by capitalization   PASS
-    Input: ./campus testdata/messy
+ 4. [M1] Duplicates that differ by capitalization   PASS
+    Input:    ./campus testdata/messy
     Expected: building "library" (line 5) and facility ID "f001" (line 2) rejected
     Actual:   both rejected as duplicates, first records kept
- 5. Unknown references, duplicate/reversed connections, unknown parent   PASS
-    Input: ./campus testdata/messy
+ 5. [M1] Unknown references, duplicate/reversed connections, unknown parent   PASS
+    Input:    ./campus testdata/messy
     Expected: rejects connections lines 2 and 4, facilities line 3, departments line 4
     Actual:   duplicate connection, unknown building (twice), unknown parent warnings
- 
+ 6. [Final] Empty required fields   PASS
+    Input:    ./campus testdata/messy
+    Expected: rejects connections line 8 and facilities line 7
+    Actual:   both rejected as empty required field
+ 7. [Final] Self-connection and duplicate department (capitalization)   PASS
+    Input:    ./campus testdata/messy
+    Expected: connections line 3 and departments line 3 rejected
+    Actual:   self-connection and duplicate department warnings
+ 8. [Final] Empty files   PASS
+    Input:    ./campus testdata/empty_files
+    Expected: all four files: 0 accepted, 0 rejected, no crash
+    Actual:   same, menu appears
+ 9. [Final] Windows line endings, spaces, lowercase ID, # in a name   PASS
+    Input:    ./campus testdata/crlf  then  1
+    Expected: all records accepted; f001 stored as F001; "Main Room #5" kept
+    Actual:   3, 2, 2, 2 accepted, 0 rejected; F001 | Main Room #5 | Library | Library
+
 FACILITIES AND HASH TABLE
- 6. ID search F004                             PASS
-    Input: 2, F004      Expected/Actual: Found: F004 | Computer Lab A | Science Building | Computer Lab
- 7. ID search f004 (lowercase)                 PASS
-    Input: 2, f004      Expected/Actual: same result as F004
- 8. ID search 004 (invalid format)             PASS
-    Input: 2, 004       Expected/Actual: "Invalid format: an ID is F followed by exactly three digits."
- 9. ID search F999 (not found)                 PASS
-    Input: 2, F999      Expected/Actual: "Not found: no facility with ID F999"
-10. Hash collision + duplicate key             PASS
-    Input: ./campus testdata/collision, then 1
+10. [M1] ID search F004   PASS
+    Input:    ./campus data  then  2, F004
+    Expected: Found: F004 | Computer Lab A | Science Building | Computer Lab
+    Actual:   same
+11. [M1] ID search f004 (lowercase)   PASS
+    Input:    ./campus data  then  2, f004
+    Expected: same result as F004
+    Actual:   same
+12. [M1] ID search 004 (invalid format)   PASS
+    Input:    ./campus data  then  2, 004
+    Expected: invalid format message
+    Actual:   "Invalid format: an ID is F followed by exactly three digits."
+13. [M1] ID search F999 (not found)   PASS
+    Input:    ./campus data  then  2, F999
+    Expected: not found message with the ID
+    Actual:   "Not found: no facility with ID F999"
+14. [M1] Hash collision + duplicate key   PASS
+    Input:    ./campus testdata/collision  then  1
     Expected: F005 and F010 collide (1 collision); duplicate f005 rejected, count stays 1
     Actual:   "2 accepted, 1 rejected (hash capacity 13, entries 2, collisions 1)"
-11. View all facilities                        PASS
-    Input: 1            Expected/Actual: F001 to F010 in file order, "Total facilities: 10"
-12. View facilities when none loaded           PASS
-    Input: ./campus testdata/empty_files, then 1
-    Expected/Actual: "No facilities are loaded."
- 
-GRAPH AND BFS
-13. View campus graph                          PASS
-    Input: 3            Expected/Actual: neighbors in file order; "Observatory: (no connections)"
-14. Counts and degrees                         PASS
-    Input: 4            Expected/Actual: 7 buildings, 6 connections, degrees 2,3,2,1,2,2,0
-15. BFS from Library                           PASS
-    Input: 5, Library   Expected/Actual: distances 0,1,1,2,2,3; "Reachable buildings: 6 out of 7"
-16. BFS from isolated building                 PASS
-    Input: 5, observatory   Expected/Actual: only Observatory (distance 0); 1 out of 7
-17. BFS with unknown start                     PASS
-    Input: 5, Mars Hall     Expected/Actual: "Error: Building not found." and back to menu
-18. Graph with multiple components             PASS
-    Input: ./campus testdata/messy, then 4, then 5, Library
-    Expected: 4 buildings, 2 connections; BFS reaches only Library and Student Union (2 out of 4)
+15. [M1] View all facilities   PASS
+    Input:    ./campus data  then  1
+    Expected: F001 to F010 in file order, total 10
     Actual:   same
- 
+16. [M1] View facilities when none loaded   PASS
+    Input:    ./campus testdata/empty_files  then  1
+    Expected: clear empty message
+    Actual:   "No facilities are loaded."
+17. [Final] Facilities with the same name   PASS
+    Input:    ./campus data  then  3, Room 101
+    Expected: both Room 101 facilities, Matches: 2
+    Actual:   F005 and F007 shown, Matches: 2
+18. [Final] Name search ignoring capitalization/spaces   PASS
+    Input:    ./campus testdata/categories  then  3,   ROOM A  
+    Expected: F001 and F004 (room a), Matches: 2
+    Actual:   same
+19. [Final] Name search with no match   PASS
+    Input:    ./campus data  then  3, Nothing Here
+    Expected: message and count zero
+    Actual:   "No facilities found with the name ..." and Matches: 0
+20. [Final] Category search (match, capitalization)   PASS
+    Input:    ./campus data  then  4,  classroom 
+    Expected: F005, F007, F009, Matches: 3
+    Actual:   same
+21. [Final] Category search with no match   PASS
+    Input:    ./campus data  then  4, Nothing
+    Expected: message and count zero
+    Actual:   "No facilities found in the category ..." and Matches: 0
+
+GRAPH AND BFS
+22. [M1] View campus graph   PASS
+    Input:    ./campus data  then  5
+    Expected: neighbors in file order; Observatory shows (no connections)
+    Actual:   same
+23. [M1] Counts and degrees   PASS
+    Input:    ./campus data  then  6
+    Expected: 7 buildings, 6 connections, degrees 2,3,2,1,2,2,0
+    Actual:   same
+24. [M1] BFS from Library   PASS
+    Input:    ./campus data  then  7, Library
+    Expected: distances 0,1,1,2,2,3; 6 of 7
+    Actual:   same
+25. [M1] BFS from isolated building   PASS
+    Input:    ./campus data  then  7, observatory
+    Expected: only Observatory (distance 0); 1 of 7
+    Actual:   same
+26. [M1] BFS with unknown start   PASS
+    Input:    ./campus data  then  7, Mars Hall
+    Expected: error naming the building, back to menu
+    Actual:   "Error: Building 'Mars Hall' was not found."
+27. [M1] Graph with multiple components   PASS
+    Input:    ./campus testdata/messy  then  6, 7, Library
+    Expected: 4 buildings, 2 connections; BFS reaches Library and Student Union only (2 of 4)
+    Actual:   same
+28. Empty graph   PASS
+    Input:    ./campus testdata/empty_files  then  5, 6
+    Expected: clear empty message, zero totals
+    Actual:   "There are no buildings in the campus graph.", Total buildings: 0
+29. [Final] Shortest path Library to Engineering Building   PASS
+    Input:    ./campus data  then  8, Library, Engineering Building
+    Expected: Library, Student Union, Science Building, Engineering Building; 3 connections
+    Actual:   same
+30. [Final] Shortest path, start equals destination   PASS
+    Input:    ./campus data  then  8, Library, library
+    Expected: Library and 0 connections
+    Actual:   same
+31. [Final] Shortest path, unknown start   PASS
+    Input:    ./campus data  then  8, Mars Hall, Gym
+    Expected: error naming Mars Hall, back to menu
+    Actual:   "Error: Building 'Mars Hall' was not found."
+32. [Final] Shortest path, unknown destination   PASS
+    Input:    ./campus data  then  8, Library, Mars Hall
+    Expected: error naming Mars Hall, back to menu
+    Actual:   "Error: Building 'Mars Hall' was not found."
+33. [Final] Shortest path, no route   PASS
+    Input:    ./campus data  then  8, Library, Observatory
+    Expected: no-path message
+    Actual:   "No path exists between Library and Observatory."
+34. [Final] Tie: Library to Gym (sample)   PASS
+    Input:    ./campus data  then  8, Library, Gym
+    Expected: Library, Student Union, Gym; 2 connections (first neighbor wins)
+    Actual:   same
+35. [Final] Tie: North Hall to South Hall (own file)   PASS
+    Input:    ./campus testdata/tie  then  8, North Hall, South Hall
+    Expected: North Hall, East Hall, South Hall (East Hall listed first)
+    Actual:   same
+36. [Final] Connectivity report with isolated building   PASS
+    Input:    ./campus data  then  17
+    Expected: 7 buildings, 6 connections, highest degree (3) Student Union, isolated Observatory, 2 components
+    Actual:   same
+37. [Final] Connectivity report with a tie for highest degree   PASS
+    Input:    ./campus testdata/tie  then  17
+    Expected: all four buildings listed, no isolated, 1 component
+    Actual:   "Highest degree (2): North Hall, East Hall, West Hall, South Hall"
+
 DEPARTMENT TREE
-19. Empty tree, add root                       PASS
-    Input: ./campus testdata/empty_files, then 6, Root Dept, 8
-    Expected/Actual: added as root with no parent question; hierarchy shows Root Dept
-20. Root-only tree                             PASS
-    Input: ./campus testdata/root_only, then 7, Only Department
-    Expected/Actual: Parent: None, Children: 0, Depth: 0
-21. Search root                                PASS
-    Input: 7, University    Expected/Actual: Parent: None, Children: 2, Depth: 0
-22. Search non-root (lowercase, with spaces)   PASS
-    Input: 7, computer science   Expected/Actual: Parent: College of Engineering, Children: 0, Depth: 2
-23. Search missing department                  PASS
-    Input: 7, Chemistry     Expected/Actual: "Department could not be found."
-24. Add with unknown parent                    PASS
-    Input: 6, Chemistry, Nowhere   Expected/Actual: error naming the parent; tree unchanged
-25. Add duplicate                              PASS
-    Input: 6, physics       Expected/Actual: "department 'physics' already exists", no parent asked
-26. Hierarchy and preorder                     PASS
-    Input: 8, then 9
-    Expected/Actual: indented tree (4 spaces per level); then
-                     University -> College of Engineering -> Computer Science -> Electrical Engineering -> College of Science -> Mathematics -> Physics
-27. Empty tree messages                        PASS
-    Input: ./campus testdata/empty_files, then 8, 9
-    Expected/Actual: "There are no departments found." twice
- 
+38. [M1] Empty tree, add root   PASS
+    Input:    ./campus testdata/empty_files  then  9, Root Dept, 11
+    Expected: added as root with no parent question; hierarchy shows Root Dept
+    Actual:   same
+39. [M1] Root-only tree   PASS
+    Input:    ./campus testdata/root_only  then  10, Only Department
+    Expected: Parent: None, Children: 0, Depth: 0
+    Actual:   same
+40. [M1] Search root   PASS
+    Input:    ./campus data  then  10, University
+    Expected: Parent: None, Children: 2, Depth: 0
+    Actual:   same
+41. [M1] Search non-root (lowercase, spaces)   PASS
+    Input:    ./campus data  then  10, computer science
+    Expected: Parent: College of Engineering, Children: 0, Depth: 2
+    Actual:   same
+42. [M1] Search missing department   PASS
+    Input:    ./campus data  then  10, Chemistry
+    Expected: not found message
+    Actual:   "Department could not be found."
+43. [M1] Add with unknown parent   PASS
+    Input:    ./campus data  then  9, Chemistry, Nowhere
+    Expected: error naming the parent; tree unchanged
+    Actual:   same
+44. [M1] Add duplicate   PASS
+    Input:    ./campus data  then  9, physics
+    Expected: error: already exists, no parent asked
+    Actual:   same
+45. [M1] Hierarchy (4 spaces per level)   PASS
+    Input:    ./campus data  then  11
+    Expected: indented tree
+    Actual:   same
+46. [M1] Preorder   PASS
+    Input:    ./campus data  then  12
+    Expected: one line, no indentation
+    Actual:   University -> College of Engineering -> Computer Science -> Electrical Engineering -> College of Science -> Mathematics -> Physics
+47. [Final] Postorder   PASS
+    Input:    ./campus data  then  13
+    Expected: children before parents
+    Actual:   Computer Science -> Electrical Engineering -> College of Engineering -> Mathematics -> Physics -> College of Science -> University
+48. [Final] Level-order   PASS
+    Input:    ./campus data  then  14
+    Expected: top level first, siblings in order
+    Actual:   University -> College of Engineering -> College of Science -> Computer Science -> Electrical Engineering -> Mathematics -> Physics
+49. [Final] Statistics, sample tree   PASS
+    Input:    ./campus data  then  15
+    Expected: 7 departments, 4 leaves, height 2
+    Actual:   same
+50. [Final] Statistics, root-only tree   PASS
+    Input:    ./campus testdata/root_only  then  15
+    Expected: 1 department, 1 leaf, height 0
+    Actual:   same
+51. [Final] Statistics, empty tree   PASS
+    Input:    ./campus testdata/empty_files  then  15
+    Expected: message, 0, 0, N/A
+    Actual:   same
+52. Empty tree messages (hierarchy, traversals)   PASS
+    Input:    ./campus testdata/empty_files  then  11, 12, 13, 14
+    Expected: "There are no departments found." four times
+    Actual:   same
+
+REPORTS
+53. [Final] Category report, sample   PASS
+    Input:    ./campus data  then  16
+    Expected: Library 2 20.0%, Tutoring Center 1 10.0%, Student Services Office 1 10.0%, Computer Lab 2 20.0%, Classroom 3 30.0%, Recreation 1 10.0%, total 10
+    Actual:   same
+54. [Final] Category report, capitalization differences   PASS
+    Input:    ./campus testdata/categories  then  16
+    Expected: Classroom 3 60.0%, Computer Lab 2 40.0% (first spelling kept)
+    Actual:   same
+55. [Final] Category report, no facilities   PASS
+    Input:    ./campus testdata/empty_files  then  16
+    Expected: none available, total zero, no crash
+    Actual:   "No facilities are available." and Total facilities: 0
+
 MENU AND INPUT
-28. Invalid menu input                         PASS
-    Input: abc, (blank), 99, -1
-    Expected/Actual: an error message each time, menu returns
-29. Blank names                                PASS
-    Input: 6 then blank; 7 then blank; 5 then blank
-    Expected/Actual: blank-name error each time, back to menu
-30. Repeated operations after errors           PASS
-    Input: 99, 2, F004, abc, 2, F001, 5, nowhere, 5, Gym
-    Expected/Actual: every valid operation works after each error
-31. Exit                                       PASS
-    Input: 0            Expected/Actual: "Goodbye." and normal exit
- 
-SUMMARY: 31 of 31 tests passed.
+56. [M1] Invalid menu input   PASS
+    Input:    ./campus data  then  abc, (blank), 99, -1
+    Expected: an error each time, menu returns
+    Actual:   "Error: please enter a number from the menu (0-17)." four times
+57. [M1] Text at a numeric prompt (menu)   PASS
+    Input:    ./campus data  then  5x, 1 2, abc def, 1
+    Expected: errors, then option 1 works
+    Actual:   errors, then the facility list
+58. [M1] Blank names   PASS
+    Input:    ./campus data  then  9, (blank), 10, (blank), 7, (blank), 8, (blank), 3, (blank), 4, (blank)
+    Expected: a blank-name error each time, back to menu
+    Actual:   same
+59. [M1] Names with spaces   PASS
+    Input:    ./campus data  then  10, college of  science, 7,   student union  
+    Expected: two spaces inside a name do not match; spaces around a name are ignored
+    Actual:   "Department could not be found." for the two-space name; BFS from "  student union  " works
+60. [M1] Repeated operations after errors   PASS
+    Input:    ./campus data  then  99, 2, F004, abc, 2, F001, 7, nowhere, 7, Gym
+    Expected: every valid operation works after each error
+    Actual:   same
+61. [M1] Exit   PASS
+    Input:    ./campus data
+    Expected: "Goodbye." and normal exit
+    Actual:   same
+
+MEMORY CHECK
+Valgrind is not installed on the test machine, so AddressSanitizer + LeakSanitizer were used.
+Build: g++ -std=c++11 -g -fsanitize=address,undefined -Iinclude src/*.cpp -o campus_asan
+Run:   all 17 menu options on data, testdata/messy, testdata/crlf, testdata/empty_files, testdata/missing_files
+Result: no memory errors, no leaks reported, exit code 0   PASS
+(If valgrind is available on CELL, also run: valgrind --leak-check=full ./campus data  and record it here.)
+
+SUMMARY: 61 of 61 tests passed (plus memory check).

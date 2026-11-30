@@ -1,0 +1,6 @@
+# categories and names that differ only by capitalization
+F001|Room A|Library|Classroom
+F002|Room B|Library|classroom
+F003|Lab 1|Gym|Computer Lab
+F004|room a|Gym|CLASSROOM
+F005|Lab 2|Gym|computer lab

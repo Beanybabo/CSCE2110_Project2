@@ -1,3 +1,7 @@
+// Facility.h
+// Purpose: Defines the Facility record (one campus resource).
+// Author: Davion Green
+
 #ifndef FACILITY_H
 #define FACILITY_H
 

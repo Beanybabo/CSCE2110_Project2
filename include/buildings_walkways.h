@@ -1,3 +1,7 @@
+// buildings_walkways.h
+// Purpose: Declares CampusGraph: campus buildings and walkways as an adjacency list.
+// Author: Benjamin Pickett
+
 #ifndef BUILDINGS_WALKWAYS_H
 #define BUILDINGS_WALKWAYS_H
 
@@ -24,7 +28,7 @@ class CampusGraph{
 		void DisplayInfo() const; // display building count, connection count, degrees
 		void DisplayConnectivityReport() const; // display final connectivity report
 		void FindReachable() const; // find all reachable buildings
-		void CampusNavigationMenu() const; // submenu
+		void FindShortestPath() const; // find the path with the fewest connections
 	
 };
 

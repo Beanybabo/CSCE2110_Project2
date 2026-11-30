@@ -1,35 +1,57 @@
-# CONTRIBUTIONS
- 
+CONTRIBUTIONS
+
 Davion Green
 Modules:
     - Facility record (Facility.h)
     - Custom hash table (Hashtable.h, Hashtable.cpp)
-    - Facility loading, display and ID search (Facilitydatabase.h, Facilitydatabase.cpp)
+    - Facility loading, display, and ID search (Facilitydatabase.h, Facilitydatabase.cpp)
+    - Facility name search, category search, and category report (Facilitydatabase.h, Facilitydatabase.cpp)
     - Shared text helpers (Stringutils.h)
 Other work:
-    - Collision test data
+    - Collision test data and other test data (testdata/)
     - Test records (test_results.txt)
     - Hash table and facility sections of design_document.txt
- 
+
 Benjamin Pickett
 Modules:
-	- campus graph (buildings_walkways.h, buildings_walkways.cpp)
+    - Campus graph (buildings_walkways.h, buildings_walkways.cpp)
     - BFS reachability (buildings_walkways.h, buildings_walkways.cpp)
-    - shortest path (buildings_walkways.h, buildings_walkways.cpp)
-    - connectivity report (buildings_walkways.h, buildings_walkways.cpp)
- 
+    - Shortest path (buildings_walkways.h, buildings_walkways.cpp)
+    - Connectivity report (buildings_walkways.h, buildings_walkways.cpp)
+
 Sakeena Gordon
 Modules:
-	-Add and searched departments(department_hierarchy.h)
-	-Loaded departments from the file (department_hierarchy.h)
-	-Displayed department hierarchy (department_hierarchy.h)
-	-Connected department view to a main menu (main.cpp)
-	-Department tree (department_hierarchy.h)
- 
-Shared work
-    - main.cpp and menu
-    - File loading for buildings.txt and connections.txt
+    - Department tree (department_hierarchy.h)
+    - Loading departments from the file (department_hierarchy.h)
+    - Add and search departments (department_hierarchy.h)
+    - Department hierarchy display and preorder traversal (department_hierarchy.h)
+    - Postorder traversal, level-order traversal, and department statistics (department_hierarchy.h)
+    - Connecting the department options to the main menu (main.cpp)
+
+SHARED WORK
+    - main.cpp and the menu
+    - File loading for buildings.txt and connections.txt (Fileloader.h, Fileloader.cpp)
     - README.txt
     - design_document.txt
     - test_results.txt and testdata/
     - .gitignore
+
+INDIVIDUAL REFLECTIONS
+
+Davion Green:
+    Built the facility record, the custom hash table with separate chaining,
+    and the facility loading, ID search, name search, category search, and category report.
+    I also made the collision test date. Reviewed Benjamin's buildings_walkways.cpp and checked
+    that BFS marks buildings visited when they are added to the queue.
+
+Benjamin Pickett:
+    Built the campus graph as an adjacency list, the graph display and degree counts,
+    BFS reachability, shortest path, and the connectivity report. Reviewed Sakeena's
+    department_hierarchy.h and checked that the tree is a general tree with siblings
+    in insertion order.
+
+Sakeena Gordon:
+    Built the department tree, loading departments from the file, adding and searching
+    departments, the hierarchy display, preorder, postorder, level-order, and the department
+    statistics. Reviewed Davions Hashtable.cpp and checked that IDS are made uppercase
+    before hashing.
