@@ -1,0 +1,5 @@
+# four buildings in a square
+North Hall
+East Hall
+West Hall
+South Hall

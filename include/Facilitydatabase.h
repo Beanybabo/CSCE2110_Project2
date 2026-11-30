@@ -1,3 +1,7 @@
+// Facilitydatabase.h
+// Purpose: Declares FacilityDatabase: loads facilities, displays and searches them.
+// Author: Davion Green
+
 #ifndef FACILITYDATABASE_H
 #define FACILITYDATABASE_H
 
@@ -14,6 +18,12 @@ public:
     void displayAll() const;
     // menu option 2: searches by id using the hash table
     void searchById(const std::string& input) const;
+    // menu option 3: shows every facility whose full name matches (ignores case)
+    void searchByName(const std::string& input) const;
+    // menu option 4: shows every facility whose full category matches (ignores case)
+    void searchByCategory(const std::string& input) const;
+    // menu option 16: shows each category with its count and percentage
+    void categoryReport() const;
 
 private:
     std::vector<Facility> facilities;

@@ -1,3 +1,7 @@
+// Hashtable.cpp
+// Purpose: Implements the facility ID hash table (separate chaining).
+// Author: Davion Green
+
 #include "Hashtable.h"
 #include "Stringutils.h"
  

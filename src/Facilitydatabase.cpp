@@ -1,7 +1,12 @@
+// Facilitydatabase.cpp
+// Purpose: Loads facilities.txt, displays facilities, searches by ID, name, and category, and prints the category report.
+// Author: Davion Green
+
 #include "Facilitydatabase.h"
 #include "Stringutils.h"
 #include <iostream>
 #include <fstream>
+#include <iomanip>
  
 // reads facilities.txt line by line, validates each record, and stores the accepted ones in both the file-order list and the hash table
 void FacilityDatabase::loadFromFile(const std::string& dataDir, const std::vector<std::string>& buildingNames) {
@@ -131,4 +136,85 @@ std::string FacilityDatabase::findBuilding(const std::string& name,
 void FacilityDatabase::printFacility(const Facility& facility) const {
     std::cout << facility.id << " | " << facility.name << " | "
               << facility.building << " | " << facility.category << std::endl;
+}
+
+// shows every facility whose full name matches the typed name, then the match count
+void FacilityDatabase::searchByName(const std::string& input) const {
+    std::string name = trim(input);
+    int matches = 0;
+
+    for (size_t i = 0; i < facilities.size(); i++) {
+        if (equalsIgnoreCase(facilities[i].name, name)) {
+            printFacility(facilities[i]);
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        std::cout << "No facilities found with the name '" << name << "'." << std::endl;
+    }
+    std::cout << "Matches: " << matches << std::endl;
+}
+
+// shows every facility whose full category matches the typed category, then the match count
+void FacilityDatabase::searchByCategory(const std::string& input) const {
+    std::string category = trim(input);
+    int matches = 0;
+
+    for (size_t i = 0; i < facilities.size(); i++) {
+        if (equalsIgnoreCase(facilities[i].category, category)) {
+            printFacility(facilities[i]);
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        std::cout << "No facilities found in the category '" << category << "'." << std::endl;
+    }
+    std::cout << "Matches: " << matches << std::endl;
+}
+
+// counts facilities per category (ignoring case, first spelling kept) and prints percentages
+void FacilityDatabase::categoryReport() const {
+    if (facilities.empty()) {
+        std::cout << "No facilities are available." << std::endl;
+        std::cout << "Total facilities: 0" << std::endl;
+        return;
+    }
+
+    std::vector<std::string> names;   // category spellings, in order first seen
+    std::vector<int> counts;          // how many facilities in each category
+
+    for (size_t i = 0; i < facilities.size(); i++) {
+        int found = -1;
+        for (size_t j = 0; j < names.size(); j++) {
+            if (equalsIgnoreCase(names[j], facilities[i].category)) {
+                found = static_cast<int>(j);
+            }
+        }
+
+        if (found == -1) {
+            names.push_back(facilities[i].category);
+            counts.push_back(1);
+        } else {
+            counts[found]++;
+        }
+    }
+
+    std::cout << std::left << std::setw(28) << "Category"
+              << std::setw(8) << "Count" << "Percentage" << std::endl;
+
+    for (size_t i = 0; i < names.size(); i++) {
+        double percent = 100.0 * counts[i] / facilities.size();
+        std::cout << std::left << std::setw(28) << names[i]
+                  << std::setw(8) << counts[i]
+                  << std::fixed << std::setprecision(1) << percent << "%" << std::endl;
+    }
+
+    std::cout << std::left << std::setw(28) << "Total"
+              << std::setw(8) << facilities.size()
+              << std::fixed << std::setprecision(1) << 100.0 << "%" << std::endl;
+
+    // put the output settings back to normal
+    std::cout << std::right << std::defaultfloat << std::setprecision(6);
 }

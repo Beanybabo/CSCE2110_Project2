@@ -1,72 +1,99 @@
+DESIGN DOCUMENT - Smart Campus Navigation and Facility Analytics System
+
 1. Overview
 The program is split into modules: facilities, hash table, campus graph, and department tree.
-main.cpp starts the program, loads the files in order and runs the menu.
-All input is read as whole lines with getline, trimmed (spaces, tabs, \r), and a record is rejected witha  warning showing the filename, line number, and reason.
-Each file ends with a load summary line.
+main.cpp starts the program, loads the files in order and runs the menu. Fileloader loads
+buildings.txt and connections.txt. All input is read as whole lines with getline, trimmed
+(spaces, tabs, \r), and a record is rejected with a warning showing the filename, line number,
+and reason. Each file ends with a load summary line.
 
-2. Custom Hash Table 
-Key: the facility ID. IDs are trimmed and converted to uppercase before they are validated, hashed, stored, or compared, so F004 and f004 are one key.
+2. Custom Hash Table (HashTable)
+Key: the facility ID. IDs are trimmed and converted to uppercase before they are validated,
+hashed, stored, or compared, so F004 and f004 are one key.
 
-Hash function
+Hash function (std::hash is not used)
     hash = 0
     for each character c of the uppercase ID:
         hash = (hash * 31 + c) mod capacity
 Taking the remainder at every step always gives an index from 0 to capacity - 1.
 
-Collision strategy: separate chaining. Each bucket is a list (std::vector)
-of facilities; a colliding facility is added to the end of its bucket's list.
-Why: chains can grow, so there is no fixed limit on facilities (HASH-5); the
-table never fills up; insert, find and duplicate checks only look at one
-bucket; and it is simple to explain.
+Collision strategy: separate chaining. Each bucket is a list (std::vector) of facilities; a
+colliding facility is added to the end of its bucket's list. Why: chains can grow, so there is
+no fixed limit on facilities (HASH-5); the table never fills up; insert, find and duplicate
+checks only look at one bucket; and it is simple to explain.
 
-What counts as a collision: an ACCEPTED insertion into a bucket that already
-holds at least one entry. A rejected duplicate ID is never inserted, so it
-does not change the count. Collisions are printed in the facilities load
-summary (capacity, entries, collisions).
+What counts as a collision: an ACCEPTED insertion into a bucket that already holds at least
+one entry. A rejected duplicate ID is never inserted, so it does not change the count.
+Collisions are printed in the facilities load summary (capacity, entries, collisions).
 
-Capacity and full table: the initial capacity is the named constant
-DEFAULT_HASH_CAPACITY (13) in Hashtable.h, also a constructor argument. There
-is no resizing. Because chaining is used, the table cannot become full, so
-no "table full" warning is needed.
+Capacity and full table: the initial capacity is the named constant DEFAULT_HASH_CAPACITY
+(13) in Hashtable.h, also a constructor argument. There is no resizing. Because chaining is
+used, the table cannot become full, so no "table full" warning is needed.
 
-Demonstration: with capacity 13, F005 and F010 both hash to bucket 12.
-testdata/collision/ loads them (and a duplicate "f005") and reports
-collisions 1, entries 2 (see test_results.txt, Test 16).
+Demonstration: with capacity 13, F005 and F010 both hash to bucket 12. testdata/collision/
+loads them (and a duplicate "f005") and reports collisions 1, entries 2 (see test_results.txt,
+Test 14).
 
 3. Facilities (Facility, FacilityDatabase)
-FacilityDatabase keeps a std::vector of accepted facilities in file order
-(used to display them) and the HashTable (used for ID search; ID lookup
-never scans the vector). A record is rejected for: wrong field count (needs
-4), an empty field, an invalid ID (F plus exactly three digits), an unknown
-building (matched to buildings.txt ignoring case; the building's spelling
-from buildings.txt is stored), or a duplicate ID (first record kept).
-ID search has three outcomes: invalid format, valid but not found (shows the
-normalized ID), and found.
+FacilityDatabase keeps a std::vector of accepted facilities in file order (used to display
+them and for name/category scans) and the HashTable (used for ID search; ID lookup never scans
+the vector). A record is rejected for: wrong field count (needs 4), an empty field, an invalid
+ID (F plus exactly three digits), an unknown building (matched to buildings.txt ignoring case;
+the building's spelling from buildings.txt is stored), or a duplicate ID (first record kept).
+ID search has three outcomes: invalid format, valid but not found (shows the normalized ID),
+and found. Name and category searches match the complete text ignoring capitalization and
+outer spaces, show every match in file order, and show the match count.
 
 4. Campus Graph (CampusGraph, buildings_walkways.h/.cpp)
-Representation: adjacency list - a vector of building names plus, for each
-building, a vector of neighbor indexes. Why: it is dynamically sized (no
-fixed limits), uses little memory for a sparse campus, and keeps neighbors in
-the order connections were accepted. Each connection is stored at both
-endpoints and counted once (total = sum of degrees / 2). Buildings and
-neighbors are never sorted. The same graph is used for display, counts and
-BFS. Building names typed by the user are matched ignoring case and outer
-whitespace.
+Representation: adjacency list - a vector of building names plus, for each building, a vector
+of neighbor indexes. Why: it is dynamically sized (no fixed limits), uses little memory for a
+sparse campus, and keeps neighbors in the order connections were accepted. Each connection is
+stored at both endpoints and counted once (total = sum of degrees / 2). Buildings and
+neighbors are never sorted. The same graph is used for display, counts, BFS, shortest path
+and the connectivity report. Building names typed by the user are matched ignoring case and
+outer whitespace.
 
-main.cpp loads buildings.txt and connections.txt (rejecting duplicates,
-reversed duplicates, self-connections and unknown buildings) and builds the
-graph from the accepted records.
- 
-BFS: uses a std::queue and a visited vector. A building is marked visited
-when it is added to the queue. Each building is printed in visit order with
-its distance (the start is distance 0), followed by "reachable out of total".
- 
+Fileloader loads buildings.txt and connections.txt (rejecting duplicates, reversed
+duplicates, self-connections and unknown buildings) and the graph is built from the accepted
+records.
+
+BFS reachability: uses a std::queue and a visited vector. A building is marked visited when it
+is added to the queue. Each building is printed in visit order with its distance (the start is
+distance 0), followed by "reachable out of total".
+
+Shortest path: the same BFS from the start building, also storing the building each one was
+reached from (parent). The path is rebuilt from the destination back to the start and printed
+one building per line with the number of connections. Because neighbors are visited in
+insertion order, the first route found is the one chosen when two routes are equally short.
+Same start and destination gives that building and 0 connections; a destination that was never
+reached gives a no-path message.
+
+Connectivity report: total buildings and connections, every building with the highest degree,
+isolated buildings (or None), and connected components (a BFS from each unvisited building).
+
 5. Department Tree (DepartmentTree, department_hierarchy.h)
-A general tree: each DepartmentNode has a name, a parent pointer and a vector
-of child pointers (any number of children, siblings in insertion order). The
-first accepted department must have parent NONE and becomes the root; later
-ones need a parent accepted on an earlier line. Names are matched ignoring
-case. Menu additions exist in memory only. Search shows name, parent (None
-for the root), child count and depth. The hierarchy is shown in preorder with
-four spaces per depth; the preorder option prints the sequence on one line
-without indentation. The destructor deletes every node.
+A general tree: each DepartmentNode has a name, a parent pointer and a vector of child pointers
+(any number of children, siblings in insertion order). The first accepted department must have
+parent NONE and becomes the root; later ones need a parent accepted on an earlier line. Names
+are matched ignoring case. Menu additions exist in memory only. Search shows name, parent
+(None for the root), child count and depth. The hierarchy is shown in preorder with four
+spaces per depth; the traversal options print one sequence per line without indentation:
+preorder (parent first), postorder (children first) and level-order (a queue, top level
+first). Statistics show total departments, leaves and height (N/A for an empty tree). The
+destructor deletes every node.
+
+6. Reports
+Facility category report: categories are grouped ignoring capitalization, the first accepted
+spelling is kept, and each row shows the count and its percentage (one decimal place) of all
+facilities. With no facilities it says none are available and shows a total of zero, so it
+never divides by zero.
+
+7. Main Classes and Modules
+  Facility            one facility record
+  HashTable           custom ID hash table (separate chaining)
+  FacilityDatabase    facility loading, display, searches, category report
+  CampusGraph         adjacency list, display, counts, BFS, shortest path, connectivity report
+  DepartmentNode/Tree general tree of departments
+  Stringutils.h       trim, toUpper, equalsIgnoreCase, splitFields
+  Fileloader          building and connection loading
+  main.cpp            file loading order, menu, input handling

@@ -1,3 +1,7 @@
+// buildings_walkways.cpp
+// Purpose: Implements the campus graph: display, statistics, BFS reachability, shortest path, connectivity report.
+// Author: Benjamin Pickett
+
 #include "buildings_walkways.h"
 
 #include <algorithm>
@@ -130,6 +134,7 @@ void CampusGraph::DisplayConnectivityReport() const
 
     if(buildings.empty())
     {
+        cout << "There are no buildings in the campus graph." << endl;
         cout << "Total buildings: 0" << endl;
         cout << "Total connections: 0" << endl;
         cout << "Highest degree: 0" << endl;
@@ -243,7 +248,6 @@ void CampusGraph::FindReachable() const
     queue<int> buildingQueue;
     vector<bool> visited(buildings.size(), false);
     vector<int> distances(buildings.size(), -1);
-    vector<int> previous(buildings.size(), -1);
 
     visited[startIndex] = true;
     distances[startIndex] = 0;
@@ -268,19 +272,43 @@ void CampusGraph::FindReachable() const
 
             if(!visited[neighbor])
             {
-                
                 visited[neighbor] = true;
                 distances[neighbor] = distances[current] + 1;
-                
-                previous[neighbor] = current;
                 buildingQueue.push(neighbor);
             }
         }
     }
     cout << "\nReachable buildings: " << reachableCount << " out of " << buildings.size() << endl;
+}
+
+// asks for a start and a destination, then prints the path with the fewest connections
+void CampusGraph::FindShortestPath() const
+{
+    if(buildings.empty())
+    {
+        cout << "\nThere are no buildings in the campus graph." << endl;
+        return;
+    }
+
+    string startBuilding;
+    cout << "\nEnter starting building: ";
+    getline(cin, startBuilding);
+
+    if(Fix(startBuilding).empty())
+    {
+        cout << "Error: the building name cannot be blank." << endl;
+        return;
+    }
+    int startIndex = FindBuildingIndex(startBuilding);
+
+    if(startIndex == -1)
+    {
+        cout << "Error: Building '" << startBuilding << "' was not found." << endl;
+        return;
+    }
 
     string destinationBuilding;
-    cout << "\nEnter destination building: ";
+    cout << "Enter destination building: ";
     getline(cin, destinationBuilding);
 
     if(Fix(destinationBuilding).empty())
@@ -292,11 +320,39 @@ void CampusGraph::FindReachable() const
 
     if(destinationIndex == -1)
     {
-        cout << "Error: Building '" << destinationBuilding
-             << "' was not found." << endl;
+        cout << "Error: Building '" << destinationBuilding << "' was not found." << endl;
         return;
     }
-    // Check whether destination is reachable
+
+    // BFS from the start, remembering the building each one was reached from
+    queue<int> buildingQueue;
+    vector<bool> visited(buildings.size(), false);
+    vector<int> distances(buildings.size(), -1);
+    vector<int> previous(buildings.size(), -1);
+
+    visited[startIndex] = true;
+    distances[startIndex] = 0;
+    buildingQueue.push(startIndex);
+
+    while(!buildingQueue.empty())
+    {
+        int current = buildingQueue.front();
+        buildingQueue.pop();
+
+        for(int i = 0; i < adjacency[current].size(); i++)
+        {
+            int neighbor = adjacency[current][i];
+
+            if(!visited[neighbor])
+            {
+                visited[neighbor] = true;
+                distances[neighbor] = distances[current] + 1;
+                previous[neighbor] = current;
+                buildingQueue.push(neighbor);
+            }
+        }
+    }
+
     if(!visited[destinationIndex])
     {
         cout << "\nNo path exists between "
@@ -305,7 +361,7 @@ void CampusGraph::FindReachable() const
         return;
     }
 
-    // Reconstruct shortest path
+    // walk back from the destination to the start, then reverse the list
     vector<int> path;
     int current = destinationIndex;
 
@@ -314,8 +370,6 @@ void CampusGraph::FindReachable() const
         path.push_back(current);
         current = previous[current];
     }
-
-    // Reverse path to get starting building first
     reverse(path.begin(), path.end());
 
     cout << "\n--- Shortest Path ---" << endl;
@@ -324,50 +378,4 @@ void CampusGraph::FindReachable() const
         cout << buildings[path[i]] << endl;
     }
     cout << "Number of connections: " << distances[destinationIndex] << endl;
-}
-
-void CampusGraph::CampusNavigationMenu() const
-{
-    bool running = true;
-    string choice;
-
-    while(running)
-    {
-        cout << "\n===== Campus Navigation =====" << endl;
-        cout << "1. View campus graph" << endl;
-		cout << "2. Display graph counts and degrees" << endl;
-		cout << "3. Find reachable buildings (BFS)" << endl;
-		cout << "4. Display connectivity report" << endl;
-		cout << "5. Return to main menu" << endl;
-
-        cout << "Select an option: ";
-        if(!getline(cin, choice))
-        {
-            return;
-        }
-        if(choice == "1")
-        {
-            DisplayGraph();
-        }
-        else if(choice == "2")
-        {
-            DisplayInfo();
-        }
-        else if(choice == "3")
-        {
-            FindReachable();
-        }
-        else if(choice == "4")
-        {
-            DisplayConnectivityReport();
-        }
-		else if(choice == "5")
-        {
-            running = false;
-        }
-        else
-        {
-            cout << "Please input a valid option." << endl;
-        }
-    }
 }

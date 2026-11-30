@@ -1,167 +1,18 @@
+// main.cpp
+// Purpose: Starts the program, loads the data files in order, and runs the Final menu.
+// Author: Team (shared)
+
 #include <iostream>
 #include <string>
 #include <vector>
 #include <fstream>
 #include "Stringutils.h"
+#include "Fileloader.h"
 #include "Facilitydatabase.h"
 #include "buildings_walkways.h"
 #include "department_hierarchy.h"
  
 using namespace std;
- 
-// Returns true if the line should be skipped (blank or comment).
-bool isSkippableLine(const string& line)
-{
-    return line.empty() || line[0] == '#';
-}
- 
-// Returns the index of a building (ignoring capitalization), or -1.
-int findBuilding(const vector<string>& buildings, const string& name)
-{
-    for (size_t i = 0; i < buildings.size(); i++)
-    {
-        if (equalsIgnoreCase(buildings[i], name))
-        {
-            return (int)i;
-        }
-    }
-    return -1;
-}
- 
-// Prints one load warning: filename, line number, reason.
-void warn(const string& file, int lineNumber, const string& reason)
-{
-    cout << "Warning: " << file << " line " << lineNumber << ": " << reason << endl;
-}
- 
-// Prints the load summary line for a file.
-void printSummary(const string& file, int accepted, int rejected)
-{
-    cout << file << ": " << accepted << " accepted, " << rejected << " rejected" << endl;
-}
- 
-// Loads buildings.txt. Keeps the spelling of the first accepted record.
-vector<string> loadBuildings(const string& dataDir)
-{
-    const string fileName = "buildings.txt";
-    vector<string> buildings;
-    int accepted = 0;
-    int rejected = 0;
- 
-    ifstream file((dataDir + "/" + fileName).c_str());
-    if (!file.is_open())
-    {
-        cout << "Error: could not open " << fileName << " (treated as empty)." << endl;
-    }
-    else
-    {
-        string line;
-        int lineNumber = 0;
-        while (getline(file, line))
-        {
-            lineNumber++;
-            line = trim(line);
-            if (isSkippableLine(line))
-            {
-                continue;
-            }
-            if (findBuilding(buildings, line) != -1)
-            {
-                warn(fileName, lineNumber, "duplicate building '" + line + "'");
-                rejected++;
-                continue;
-            }
-            buildings.push_back(line);
-            accepted++;
-        }
-    }
-    printSummary(fileName, accepted, rejected);
-    return buildings;
-}
- 
-// Loads connections.txt. Result: connections[i] lists the neighbors of
-// building i in insertion order (each connection is stored at both ends).
-vector<vector<string> > loadConnections(const string& dataDir, const vector<string>& buildings)
-{
-    const string fileName = "connections.txt";
-    vector<vector<string> > connections(buildings.size());
-    int accepted = 0;
-    int rejected = 0;
- 
-    ifstream file((dataDir + "/" + fileName).c_str());
-    if (!file.is_open())
-    {
-        cout << "Error: could not open " << fileName << " (treated as empty)." << endl;
-    }
-    else
-    {
-        string line;
-        int lineNumber = 0;
-        while (getline(file, line))
-        {
-            lineNumber++;
-            line = trim(line);
-            if (isSkippableLine(line))
-            {
-                continue;
-            }
- 
-            vector<string> fields = splitFields(line, '|');
-            if (fields.size() != 2)
-            {
-                warn(fileName, lineNumber, "expected 2 fields");
-                rejected++;
-                continue;
-            }
- 
-            string nameA = trim(fields[0]);
-            string nameB = trim(fields[1]);
-            if (nameA.empty() || nameB.empty())
-            {
-                warn(fileName, lineNumber, "empty required field");
-                rejected++;
-                continue;
-            }
- 
-            int a = findBuilding(buildings, nameA);
-            int b = findBuilding(buildings, nameB);
-            if (a == -1 || b == -1)
-            {
-                warn(fileName, lineNumber, "unknown building '" + (a == -1 ? nameA : nameB) + "'");
-                rejected++;
-                continue;
-            }
-            if (a == b)
-            {
-                warn(fileName, lineNumber, "self-connection");
-                rejected++;
-                continue;
-            }
- 
-            // Duplicate check (also catches reversed duplicates, A|B and B|A).
-            bool duplicate = false;
-            for (size_t i = 0; i < connections[a].size(); i++)
-            {
-                if (equalsIgnoreCase(connections[a][i], buildings[b]))
-                {
-                    duplicate = true;
-                }
-            }
-            if (duplicate)
-            {
-                warn(fileName, lineNumber, "duplicate connection");
-                rejected++;
-                continue;
-            }
- 
-            connections[a].push_back(buildings[b]);
-            connections[b].push_back(buildings[a]);
-            accepted++;
-        }
-    }
-    printSummary(fileName, accepted, rejected);
-    return connections;
-}
  
 // Prompts and reads a whole line. Returns false if input has ended.
 bool readLine(const string& prompt, string& result)
@@ -197,7 +48,7 @@ int readMenuChoice()
     return stoi(text);
 }
  
-// Menu option 6: asks for the department name (and parent if needed) and adds it.
+// Menu option 9: asks for the department name (and parent if needed) and adds it.
 void addDepartmentFromMenu(DepartmentTree& departments)
 {
     string name;
@@ -237,20 +88,30 @@ void addDepartmentFromMenu(DepartmentTree& departments)
     }
 }
  
-// Prints the Milestone 1 menu.
+// Prints the Final menu.
 void printMenu()
 {
     cout << "\n===== Campus Menu =====" << endl;
     cout << "1. View all facilities" << endl;
     cout << "2. Search facility by ID" << endl;
-    cout << "3. Campus navigation" << endl;
-    cout << "4. Add department" << endl;
-    cout << "5. Search department" << endl;
-    cout << "6. Display department hierarchy" << endl;
-    cout << "7. Run preorder traversal" << endl;
+    cout << "3. Search facility by name" << endl;
+    cout << "4. Search facility by category" << endl;
+    cout << "5. View campus graph" << endl;
+    cout << "6. Display graph counts and degrees" << endl;
+    cout << "7. Find reachable buildings (BFS)" << endl;
+    cout << "8. Find shortest path (BFS)" << endl;
+    cout << "9. Add department" << endl;
+    cout << "10. Search department" << endl;
+    cout << "11. Display department hierarchy" << endl;
+    cout << "12. Preorder traversal" << endl;
+    cout << "13. Postorder traversal" << endl;
+    cout << "14. Level-order traversal" << endl;
+    cout << "15. Department statistics" << endl;
+    cout << "16. Facility category report" << endl;
+    cout << "17. Graph connectivity report" << endl;
     cout << "0. Exit" << endl;
 }
- 
+
 // Optional argument 1 = data directory (default "data").
 int main(int argc, char* argv[])
 {
@@ -294,13 +155,49 @@ int main(int argc, char* argv[])
         }
         else if (choice == 3)
         {
-            graph.CampusNavigationMenu();
+            readLine("Enter facility name: ", text);
+            if (text.empty())
+            {
+                cout << "Error: the facility name cannot be blank." << endl;
+            }
+            else
+            {
+                facilities.searchByName(text);
+            }
         }
         else if (choice == 4)
         {
-            addDepartmentFromMenu(departments);
+            readLine("Enter facility category: ", text);
+            if (text.empty())
+            {
+                cout << "Error: the category cannot be blank." << endl;
+            }
+            else
+            {
+                facilities.searchByCategory(text);
+            }
         }
         else if (choice == 5)
+        {
+            graph.DisplayGraph();
+        }
+        else if (choice == 6)
+        {
+            graph.DisplayInfo();
+        }
+        else if (choice == 7)
+        {
+            graph.FindReachable();
+        }
+        else if (choice == 8)
+        {
+            graph.FindShortestPath();
+        }
+        else if (choice == 9)
+        {
+            addDepartmentFromMenu(departments);
+        }
+        else if (choice == 10)
         {
             readLine("Enter department name: ", text);
             if (text.empty())
@@ -312,17 +209,37 @@ int main(int argc, char* argv[])
                 departments.searchDepartment(text);
             }
         }
-        else if (choice == 6)
+        else if (choice == 11)
         {
             departments.displayHierarchy();
         }
-        else if (choice == 7)
+        else if (choice == 12)
         {
             departments.preorder();
         }
+        else if (choice == 13)
+        {
+            departments.postorder();
+        }
+        else if (choice == 14)
+        {
+            departments.levelOrder();
+        }
+        else if (choice == 15)
+        {
+            departments.statistics();
+        }
+        else if (choice == 16)
+        {
+            facilities.categoryReport();
+        }
+        else if (choice == 17)
+        {
+            graph.DisplayConnectivityReport();
+        }
         else
         {
-            cout << "Error: please enter a number from the menu (0-9)." << endl;
+            cout << "Error: please enter a number from the menu (0-17)." << endl;
         }
     }
     return 0;
