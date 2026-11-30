@@ -53,5 +53,5 @@ Benjamin Pickett:
 Sakeena Gordon:
     Built the department tree, loading departments from the file, adding and searching
     departments, the hierarchy display, preorder, postorder, level-order, and the department
-    statistics. Reviewed Davion's Hashtable.cpp and checked that ID's are made uppercase
+    statistics. Reviewed Davion's Hashtable.cpp and checked that IDs are made uppercase
     before hashing.

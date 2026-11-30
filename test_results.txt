@@ -4,7 +4,7 @@ Run:   ./campus [data folder]   (default: data)
 How to repeat a test: start the program with the data folder shown, type the
 menu input in order (Enter after each, then 0 to exit), compare with Expected.
 [M1] = Milestone 1 test, [Final] = Final test.
-CELL run: 11/29/2026
+CELL run: 11/29/2026, built with g++ and ran ./campus on CELL, all tests passed
 
 
 LOADING
